@@ -1,0 +1,93 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+### 1. Register a new user
+POST http://localhost:8080/api/users/register
+Content-Type: application/json
+
+{
+  "username": "muse_dev",
+  "password": "Muse123$",
+  "bio": "Building the ultimate super-app.",
+  "avatarUrl": "https://img.freepik.com/free-vector/smiling-young-man-illustration_1308-173524.jpg"
+}
+
+### 2. Try to register without a username
+POST http://localhost:8080/api/users/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "password123"
+}
+
+### Register the Admin User
+POST http://localhost:8080/api/users/register
+Content-Type: application/json
+
+{
+  "username": "muse_admin",
+  "password": "adminsecret"
+}
+### 3. Create a post using Basic Auth
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+Authorization: Basic muse_dev Muse123$
+
+{
+  "content": "Just finished my backend architecture project. The database is fully relational and secured now!"
+}
+
+### 3. Create a post using Basic Auth but wrong password
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+Authorization: Basic muse_dev wrongpassword
+
+{
+  "content": "Just finished my backend architecture project. The database is fully relational and secured now!"
+}
+
+### Test Content Moderation - Supposed to reject posts with profanity/bad words in them
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+Authorization: Basic muse_dev Muse123$
+
+{
+  "content": "This post contains the restricted word shit to verify that the external moderation API returns a 400 Bad Request."
+}
+
+### Fetch an external post from JSONPlaceholder (Open Door)
+GET http://localhost:8080/api/posts/external/1
+
+### Authorisation tests: Register Bob
+POST http://localhost:8080/api/users/register
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "bobpassword123"
+}
+
+### 2. Bob creates a post
+POST http://localhost:8080/api/posts
+Content-Type: application/json
+Authorization: Basic bob bobpassword123
+
+{
+  "content": "I love Spring Boot!"
+}
+### Get all posts to see posts the following tester doesn't own
+GET http://localhost:8080/api/posts/local
+
+### 3. TEST: Unauthorized User tries to delete Bob's post (use the correct id when repeating the test. I used '7' cuz it's owned by bob)
+DELETE http://localhost:8080/api/posts/7
+Authorization: Basic muse_dev Muse123$
+
+### 4. TEST: Owner deletes their own post
+DELETE http://localhost:8080/api/posts/7
+Authorization: Basic bob bobpassword123
+
+### 5. TEST: Admin deletes Bob's post
+DELETE http://localhost:8080/api/posts/8
+Authorization: Basic muse_admin adminsecret
